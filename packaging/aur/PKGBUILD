@@ -20,7 +20,7 @@
 # branch instead of what you are looking at.
 
 pkgname=homeconnect-profile-downloader
-pkgver=2.0.0beta.2
+pkgver=2.0.0beta.3
 pkgrel=1
 pkgdesc='Fetches Home Connect appliance profiles for local communication'
 arch=('x86_64')
