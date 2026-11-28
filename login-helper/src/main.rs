@@ -257,12 +257,27 @@ fn main() {
     // before the waiting is over and buys nothing.
     let builder = if selftest { builder.with_html(SELFTEST_PAGE) } else { builder };
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    )))]
     let webview = builder.build(&window).expect("the webview builds");
-    #[cfg(target_os = "linux")]
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
     let webview = {
-        // On Linux a tao window is a GTK window, and wry attaches to its box
-        // rather than to a raw handle.
+        // On Linux and the BSDs a tao window is a GTK window, and wry attaches
+        // to its box rather than to a raw handle. Not only on Linux: the BSDs
+        // took the raw-handle branch, which builds a webview that loads every
+        // page and draws none of them, a grey window (issue #26, OpenBSD).
+        // The list is the one tao and wry use for their own GTK backends.
         use tao::platform::unix::WindowExtUnix;
         use wry::WebViewBuilderExtUnix;
         builder
