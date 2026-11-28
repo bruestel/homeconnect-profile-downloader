@@ -1075,7 +1075,28 @@ fn ui_font() -> Font {
     Font::with_name(name)
 }
 
+/// Draws in software on the BSDs where wgpu has no backend at all.
+///
+/// wgpu enables Vulkan and GL on Windows, Linux, Android and FreeBSD only. On
+/// OpenBSD, NetBSD and DragonFly it is built with no backend, and instead of
+/// reporting that it panics, so iced never reaches its own fallback to
+/// tiny-skia and the application dies before its first window. Naming the
+/// software renderer up front skips wgpu altogether; for a window of buttons
+/// and text it is no loss. Found on OpenBSD 8.0 while looking into issue #26.
+///
+/// Only when the variable is unset, so `ICED_BACKEND=wgpu` still wins for
+/// anyone whose wgpu has been patched to know their system.
+fn prefer_software_rendering() {
+    #[cfg(any(target_os = "openbsd", target_os = "netbsd", target_os = "dragonfly"))]
+    if std::env::var_os("ICED_BACKEND").is_none() {
+        // SAFETY: the first thing main does, before any other thread exists.
+        unsafe { std::env::set_var("ICED_BACKEND", "tiny-skia") };
+    }
+}
+
 fn main() -> iced::Result {
+    prefer_software_rendering();
+
     // A daemon rather than an application, because the save dialog is a window
     // of its own and an application has exactly one.
     iced::daemon(boot, update, view)
